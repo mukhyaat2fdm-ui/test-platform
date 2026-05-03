@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Онлайн тест</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    .choice { margin: 8px 0; padding: 10px; border: 1px solid #ccc; cursor: pointer; }
+    .choice:hover { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <h1 id="question">Сұрақ жүктеліп жатыр...</h1>
+  <div id="choices"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
