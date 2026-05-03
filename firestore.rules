@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Question validation
+    function isValidQuestion(q) {
+      return q.id is string && q.text is string && q.text.size() <= 2000 &&
+             q.options is list && q.options.size() >= 2 && q.options.size() <= 6 &&
+             q.correctAnswer is int && q.bloomLevel is string &&
+             q.subject is string && q.explanation is string;
+    }
+
+    // PublishedTest validation
+    function isValidPublishedTest(data) {
+      return data.keys().hasAll(['id', 'grade', 'subject', 'topic', 'language', 'questions', 'createdAt']) &&
+             data.keys().size() == 7 &&
+             isValidId(data.id) &&
+             data.grade is string && data.subject is string && data.topic is string &&
+             data.language is string && data.questions is list &&
+             data.questions.size() > 0 && data.questions.size() <= 50 &&
+             data.createdAt is string; // Using string as it's date-time from frontend
+    }
+
+    // TestHistory validation
+    function isValidTestHistory(data) {
+       return data.keys().hasAll(['id', 'date', 'studentName', 'studentGroup', 'grade', 'subject', 'score', 'questions', 'responses', 'analysis']) &&
+              data.id is string && data.date is string &&
+              data.studentName is string && data.studentName.size() <= 100 &&
+              data.studentGroup is string && data.grade is string &&
+              data.subject is string && data.score is int &&
+              data.questions is list && data.responses is list &&
+              data.analysis is map;
+    }
+
+    match /publishedTests/{testId} {
+      allow read: if true; // Publicly available for students
+      allow create: if isValidPublishedTest(incoming()) && isValidId(testId);
+      allow update, delete: if false; // For now immutability
+    }
+
+    match /testHistory/{historyId} {
+      allow read: if true; // Publicly available for dashboard?
+      allow create: if isValidTestHistory(incoming()) && isValidId(historyId);
+      allow update, delete: if false;
+    }
+  }
+}

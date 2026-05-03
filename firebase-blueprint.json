@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "Question": {
+      "title": "Question",
+      "description": "A single test question",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "correctAnswer": { "type": "integer" },
+        "bloomLevel": { "type": "string" },
+        "subject": { "type": "string" },
+        "explanation": { "type": "string" }
+      },
+      "required": ["id", "text", "options", "correctAnswer", "bloomLevel", "subject", "explanation"]
+    },
+    "PublishedTest": {
+      "title": "PublishedTest",
+      "description": "A test shared by a teacher",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "grade": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "language": { "type": "string" },
+        "questions": { "type": "array", "items": { "$ref": "#/entities/Question" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "grade", "subject", "topic", "language", "questions", "createdAt"]
+    },
+    "StudentResponse": {
+      "title": "StudentResponse",
+      "description": "A student's answer to a question",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string" },
+        "selectedOption": { "type": "integer" },
+        "isCorrect": { "type": "boolean" }
+      },
+      "required": ["questionId", "selectedOption", "isCorrect"]
+    },
+    "TestHistory": {
+      "title": "TestHistory",
+      "description": "Record of a student taking a test",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "studentName": { "type": "string" },
+        "studentGroup": { "type": "string" },
+        "grade": { "type": "string" },
+        "subject": { "type": "string" },
+        "score": { "type": "integer" },
+        "questions": { "type": "array", "items": { "$ref": "#/entities/Question" } },
+        "responses": { "type": "array", "items": { "$ref": "#/entities/StudentResponse" } },
+        "bloomData": { "type": "array" },
+        "analysis": { "type": "object" }
+      },
+      "required": ["id", "date", "studentName", "studentGroup", "grade", "subject", "score", "questions", "responses", "analysis"]
+    }
+  },
+  "firestore": {
+    "publishedTests": {
+      "schema": "PublishedTest",
+      "description": "Collection of available tests"
+    },
+    "testHistory": {
+      "schema": "TestHistory",
+      "description": "Collection of student results"
+    }
+  }
+}
