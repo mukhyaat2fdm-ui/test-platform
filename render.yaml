@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: bloom-edu-platform
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npx tsx server.ts
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GOOGLE_REDIRECT_URI
+        value: https://bloom-edu-platform.onrender.com/api/auth/google/callback
+    healthCheckPath: /api/health
